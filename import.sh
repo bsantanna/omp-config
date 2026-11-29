@@ -135,7 +135,7 @@ if [ -f "$ENVF" ]; then chmod 600 "$ENVF"; fi
 # ── 3b. endpoints ────────────────────────────────────────────────────────
 # omp does not expand env vars in models.yml baseUrl, so render it here:
 # LAN_LLM_BASE_URL env -> agent/.env entry -> default. (The MCP url is a
-# ${LANGFUSE_MCP_URL:-default} reference that pi-mcp-adapter resolves.)
+# ${LANGFUSE_MCP_URL:-default} reference that omp resolves.)
 base_url="${LAN_LLM_BASE_URL:-}" base_from="LAN_LLM_BASE_URL environment variable"
 if [ -z "$base_url" ] && [ -f "$ENVF" ]; then
   base_url=$(sed -n 's/^LAN_LLM_BASE_URL=//p' "$ENVF" | tail -n1)
@@ -181,5 +181,5 @@ echo "loaded config into $TARGET"
 echo "verify:"
 echo "  omp config path"
 echo "  omp models lan-llm --json"
-echo "  omp plugin list              # includes pi-mcp-adapter"
+echo "  omp plugin list              # superpowers, voltagent-*"
 exit $status

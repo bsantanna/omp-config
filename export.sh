@@ -96,8 +96,8 @@ if grep -q '^[[:space:]]*apiKey:' "$SRC/agent/models.yml"; then
   fi
 fi
 
-# mcp.json: literal Basic credential -> ${LANGFUSE_API_KEY} (pi-mcp-adapter
-# interpolates env vars in headers; omp loads agent/.env into the env).
+# mcp.json: literal Basic credential -> ${LANGFUSE_API_KEY} (omp interpolates
+# env vars in headers and loads agent/.env into the env).
 LFVAL=""
 if [ -f "$DEST/agent/mcp.json" ]; then
   LFVAL=$(perl -ne 'print $1 if /"Authorization"\s*:\s*"Basic\s+([^"]+)"/i' "$SRC/agent/mcp.json")
@@ -124,7 +124,7 @@ if perl -0777 -ne 'exit(/^([ \t]*)lan-llm:[ \t]*\n(?:(?:\1[ \t]+.*|[ \t]*)\n)*?\
 fi
 
 # mcp.json: the langfuse server's literal url -> ${LANGFUSE_MCP_URL:-default}
-# (resolved at runtime by pi-mcp-adapter). Other servers and an existing
+# (resolved at runtime by omp). Other servers and an existing
 # ${...} reference are kept as is.
 if [ -f "$DEST/agent/mcp.json" ]; then
   LF_BLOCK='("langfuse"\s*:\s*)(\{(?:[^{}]++|(?2))*\})'
@@ -149,7 +149,7 @@ LANGFUSE_API_KEY=
 # Optional endpoint overrides (defaults shown). LAN_LLM_BASE_URL is rendered
 # into models.yml by import.sh (re-import after changing it).
 # LAN_LLM_BASE_URL=$DEFAULT_LAN_LLM_BASE_URL
-# LANGFUSE_MCP_URL is resolved at runtime by pi-mcp-adapter (restart omp).
+# LANGFUSE_MCP_URL is resolved at runtime by omp (restart omp).
 # LANGFUSE_MCP_URL=$DEFAULT_LANGFUSE_MCP_URL
 EOF
 

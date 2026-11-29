@@ -13,8 +13,8 @@ both platforms by default).
 | `agent/models.yml` | `lan-llm` gateway provider (key as env name, base URL as `__LAN_LLM_BASE_URL__` placeholder) |
 | `agent/mcp.json` | MCP servers (Langfuse; URL as `${LANGFUSE_MCP_URL:-…}`, credential as `${LANGFUSE_API_KEY}`) |
 | `agent/agents/` | task agents |
-| `agent/skills/`, `agent/commands/` | feature-dev skill + command, Cloudflare `security-audit` skill (vendored, pinned) |
-| `plugins/` | superpowers, pi-mcp-adapter, voltagent-* marketplace plugins (manifests, `bun.lock`, marketplace cache; npm deps are reinstalled on import) |
+| `agent/skills/`, `agent/commands/` | feature-dev skill + command; vendored, pinned skills (`security-audit`, `inference-optimisation`) |
+| `plugins/` | superpowers, voltagent-* marketplace plugins (manifests, `bun.lock`, marketplace cache; npm deps are reinstalled on import) |
 | `marketplaces.json` | marketplace registry |
 | `migrate-claude-agents.sh` | helper used to migrate Claude agents |
 
@@ -51,7 +51,7 @@ Then verify:
 ```sh
 omp config path
 omp models lan-llm --json    # models discovered from the gateway
-omp plugin list              # superpowers, pi-mcp-adapter, voltagent-*
+omp plugin list              # superpowers, voltagent-*
 ```
 
 import.sh reinstalls plugin npm deps from `plugins/bun.lock`
@@ -62,7 +62,7 @@ import.sh reinstalls plugin npm deps from `plugins/bun.lock`
 The repo never holds real keys. `agent/models.yml` references the
 environment-variable name `LAN_LLM_API_KEY` (omp resolves env names natively),
 and `agent/mcp.json` sends `Authorization: Basic ${LANGFUSE_API_KEY}`
-(pi-mcp-adapter interpolates env vars in headers). `LANGFUSE_API_KEY` is
+(omp interpolates env vars in headers). `LANGFUSE_API_KEY` is
 `base64("<public key>:<secret key>")` of a Langfuse API key pair. The values
 live in `agent/.env` (gitignored) on each machine, which omp loads at startup.
 import.sh adds any missing key from the same-named environment variable or an
@@ -78,7 +78,7 @@ Both endpoints default to the btech hosts and can be overridden per machine:
 | Variable | Default | Resolved |
 |---|---|---|
 | `LAN_LLM_BASE_URL` | `https://llm-gw-eu.btech.software/v1` | by import.sh, into `agent/models.yml` |
-| `LANGFUSE_MCP_URL` | `https://langfuse.btech.software/api/public/mcp` | at runtime, by pi-mcp-adapter |
+| `LANGFUSE_MCP_URL` | `https://langfuse.btech.software/api/public/mcp` | at runtime, by omp |
 
 omp does not expand env vars in `models.yml` `baseUrl`, so the repo stores
 `__LAN_LLM_BASE_URL__` and import.sh renders it from the `LAN_LLM_BASE_URL`
