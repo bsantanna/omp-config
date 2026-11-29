@@ -1,4 +1,4 @@
-setupVersion: 2
+setupVersion: 3
 enabledProviders:
   - claude-plugins
 modelRoles:
@@ -13,3 +13,5 @@ modelRoles:
   judge: lan-llm/DeepSeek-V4.1-Flash-1017:off
   vision: lan-llm/DeepSeek-V4.1-Flash-1017:off
 defaultThinkingLevel: high
+update:
+  auto: false
