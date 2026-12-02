@@ -12,10 +12,12 @@ providers:
       type: openai-models-list
     # LiteLLM's /v1/models rows carry no capabilities, and omp sends no reasoning_effort at all (thinking on or
     # off) to a discovered model unless it is marked reasoning here. Keys are exact model ids: omp ignores
-    # patterns. input declares vision, which discovery reports as text only.
+    # patterns. input declares vision, which discovery reports as text only. imageCountBudget is how many history
+    # images omp resends (it drops the oldest, default 5): keep it equal to the engine's VISION_MAX_IMAGES.
     modelOverrides:
       "DeepSeek-V4.1-Flash-1017":
         reasoning: true
       "Inkling-2-Small-DERISKED":
         reasoning: true
         input: [text, image]
+        imageCountBudget: 8
