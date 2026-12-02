@@ -14,6 +14,8 @@ providers:
     # off) to a discovered model unless it is marked reasoning here. Keys are exact model ids: omp ignores
     # patterns. input declares vision, which discovery reports as text only. imageCountBudget is how many history
     # images omp resends (it drops the oldest, default 5): keep it equal to the engine's VISION_MAX_IMAGES.
+    # contextWindow: discovery ignores LiteLLM's max_input_tokens and assumes 128,000; keep it equal to the
+    # engine's CONTEXT.
     modelOverrides:
       "DeepSeek-V4.1-Flash-1017":
         reasoning: true
@@ -21,3 +23,4 @@ providers:
         reasoning: true
         input: [text, image]
         imageCountBudget: 8
+        contextWindow: 524288
