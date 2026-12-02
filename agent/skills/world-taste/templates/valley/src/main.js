@@ -95,6 +95,8 @@ async function boot() {
   let envDirty = true;
   // Camera heights are above the ground, or above the water where there is water.
   const surfaceAt = (x, z) => Math.max(world.heightAt(x, z), world.WATER?.level ?? -Infinity);
+  // Declared before the director: director.select() below cuts synchronously and onCut calls showLabel.
+  const hud = document.getElementById('hud');
   const director = createDirector({
     camera, presets: world.PRESETS, heightAt: surfaceAt, element: canvas,
     onCut: (name, preset) => {
@@ -137,7 +139,6 @@ async function boot() {
   }
 
   // ------------------------------------------------------------ HUD: one quiet line, never in recordings
-  const hud = document.getElementById('hud');
   function showLabel(text) {
     if (!HUD || !hud || director.director) return;
     hud.querySelector('.label').textContent = text ?? '';
