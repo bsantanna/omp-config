@@ -1,17 +1,18 @@
 setupVersion: 3
 enabledProviders:
   - claude-plugins
+# Switch gateway models by changing default only; the other roles follow it via @default (":off" -> reasoning_effort none).
 modelRoles:
-  default: lan-llm/DeepSeek-V4.1-Flash-1017
-  plan: lan-llm/DeepSeek-V4.1-Flash-1017
-  task: lan-llm/DeepSeek-V4.1-Flash-1017
-  slow: lan-llm/DeepSeek-V4.1-Flash-1017:max
-  smol: lan-llm/DeepSeek-V4.1-Flash-1017:off
-  commit: lan-llm/DeepSeek-V4.1-Flash-1017:off
-  tiny: lan-llm/DeepSeek-V4.1-Flash-1017:off
-  widget: lan-llm/DeepSeek-V4.1-Flash-1017:off
-  judge: lan-llm/DeepSeek-V4.1-Flash-1017:off
-  vision: lan-llm/DeepSeek-V4.1-Flash-1017:off
+  default: lan-llm/Inkling-2-Small-DERISKED
+  plan: "@default"
+  task: "@default"
+  slow: "@default:max"
+  smol: "@default:off"
+  commit: "@default:off"
+  tiny: "@default:off"
+  widget: "@default:off"
+  judge: "@default:off"
+  vision: "@default:off"
 defaultThinkingLevel: high
 update:
   auto: false
