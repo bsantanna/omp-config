@@ -105,9 +105,11 @@ LLM-generated Python inside Blender without guards, so work on copies of
 important files.
 
 The server's `enabled` field stores `${BLENDER_MCP_ENABLED:-false}`, which omp
-resolves at startup (`true`/`1` enable it, `false`/`0` disable it). On
-export, a literal `enabled` value in the `blender` server is rewritten back to
-that reference, so one machine's choice never lands in the repo.
+resolves at startup: `true`/`1` enable it, `false`/`0` disable it, and
+anything else (such as `no` or `off`) is ignored by omp, so the server starts.
+On export, the `blender` server's `enabled` (a literal, another default, or a
+missing key, which omp treats as on) is rewritten back to that reference, so
+one machine's choice never lands in the repo.
 
 ## Update flow
 

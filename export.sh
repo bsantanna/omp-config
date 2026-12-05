@@ -141,18 +141,21 @@ if [ -f "$DEST/agent/mcp.json" ]; then
   fi
 fi
 
-# mcp.json: the blender server's literal enabled value -> the opt-in
+# mcp.json: the blender server's enabled field -> exactly the opt-in
 # ${BLENDER_MCP_ENABLED:-false} reference (resolved at runtime by omp), so one
-# machine's on/off choice never lands in the repo.
+# machine's on/off choice (a literal, a ${...:-true} default, or a missing key,
+# which omp treats as on) never lands in the repo.
 if [ -f "$DEST/agent/mcp.json" ]; then
   BL_BLOCK='("blender"\s*:\s*)(\{(?:[^{}]++|(?2))*\})'
   BL_BLOCK="$BL_BLOCK" perl -0777 -pi -e '
     s#$ENV{BL_BLOCK}#
       my ($k, $b) = ($1, $2);
-      $b =~ s{("enabled"\s*:\s*)(?!"\$\{)(?:"[^"]*"|true|false|\d+)}{$1"\${BLENDER_MCP_ENABLED:-false}"};
+      my $ref = q{"${BLENDER_MCP_ENABLED:-false}"};
+      $b =~ s{("enabled"\s*:\s*)(?:"[^"]*"|true|false|\d+)}{$1$ref}
+        or $b =~ s{^\{(\s*)}{\{$1"enabled": $ref,$1};
       "$k$b"
     #e' "$DEST/agent/mcp.json"
-  if BL_BLOCK="$BL_BLOCK" perl -0777 -ne 'exit((/$ENV{BL_BLOCK}/ && $2 =~ /"enabled"\s*+:\s*+(?!"\$\{)/) ? 0 : 1)' "$DEST/agent/mcp.json"; then
+  if BL_BLOCK="$BL_BLOCK" perl -0777 -ne 'exit((/$ENV{BL_BLOCK}/ && $2 !~ /"enabled"\s*:\s*"\$\{BLENDER_MCP_ENABLED:-false\}"/) ? 0 : 1)' "$DEST/agent/mcp.json"; then
     echo "error: mcp.json blender enabled rewrite did not land" >&2
     abort
   fi
