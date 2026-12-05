@@ -11,7 +11,7 @@ both platforms by default).
 |---|---|
 | `agent/config.yml` | global omp settings |
 | `agent/models.yml` | `lan-llm` gateway provider (key as env name, base URL as `__LAN_LLM_BASE_URL__` placeholder) |
-| `agent/mcp.json` | MCP servers (Langfuse; URL as `${LANGFUSE_MCP_URL:-…}`, credential as `${LANGFUSE_API_KEY}`) |
+| `agent/mcp.json` | MCP servers (Langfuse; URL as `${LANGFUSE_MCP_URL:-…}`, credential as `${LANGFUSE_API_KEY}`. Blender, opt-in via `${BLENDER_MCP_ENABLED:-false}`) |
 | `agent/agents/` | task agents |
 | `agent/skills/`, `agent/commands/` | feature-dev skill + command; vendored, pinned skills (`security-audit`, `inference-optimisation`, `world-taste`) |
 | `plugins/` | superpowers, voltagent-* marketplace plugins (manifests, `bun.lock`, marketplace cache; npm deps are reinstalled on import) |
@@ -91,6 +91,23 @@ re-importing. `mcp.json` stores `${LANGFUSE_MCP_URL:-<default>}`, so setting
 omp start. On export, only the `lan-llm` provider's `baseUrl` and the
 `langfuse` server's literal `url` are rewritten to these forms; other
 providers and MCP servers keep their URLs.
+
+## Opt-in MCP servers
+
+`agent/mcp.json` also ships the official [Blender Lab MCP server](https://projects.blender.org/lab/blender_mcp)
+(pinned to `v1.0.3`, run with `uvx` from git), **disabled by default**. To use
+it on a machine, add `BLENDER_MCP_ENABLED=true` to `agent/.env` (or export it)
+and restart omp. It needs `uv`, Blender 5.1+ and the Blender Lab "MCP" add-on
+(Preferences > Get Extensions, repository `https://lab.blender.org/`), which
+listens on `localhost:9876`; set `BLENDER_MCP_HOST` / `BLENDER_MCP_PORT` in
+`agent/.env` if the add-on uses another address. The server runs
+LLM-generated Python inside Blender without guards, so work on copies of
+important files.
+
+The server's `enabled` field stores `${BLENDER_MCP_ENABLED:-false}`, which omp
+resolves at startup (`true`/`1` enable it, `false`/`0` disable it). On
+export, a literal `enabled` value in the `blender` server is rewritten back to
+that reference, so one machine's choice never lands in the repo.
 
 ## Update flow
 

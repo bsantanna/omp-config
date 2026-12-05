@@ -8,7 +8,8 @@
 # The snapshot never contains: sessions, history, model caches, agent.db,
 # .env, literal API keys (models.yml / mcp.json store env-var names instead),
 # literal endpoints (baseUrl -> __LAN_LLM_BASE_URL__, MCP url ->
-# ${LANGFUSE_MCP_URL:-default}),
+# ${LANGFUSE_MCP_URL:-default}), per-machine MCP opt-ins (blender enabled ->
+# ${BLENDER_MCP_ENABLED:-false}),
 # or npm-installed plugin deps (import.sh reinstalls them from bun.lock, so
 # platform-specific native binaries never enter the repo).
 # Absolute home paths in plugin metadata are stored as __OMP_HOME__ and
@@ -140,6 +141,23 @@ if [ -f "$DEST/agent/mcp.json" ]; then
   fi
 fi
 
+# mcp.json: the blender server's literal enabled value -> the opt-in
+# ${BLENDER_MCP_ENABLED:-false} reference (resolved at runtime by omp), so one
+# machine's on/off choice never lands in the repo.
+if [ -f "$DEST/agent/mcp.json" ]; then
+  BL_BLOCK='("blender"\s*:\s*)(\{(?:[^{}]++|(?2))*\})'
+  BL_BLOCK="$BL_BLOCK" perl -0777 -pi -e '
+    s#$ENV{BL_BLOCK}#
+      my ($k, $b) = ($1, $2);
+      $b =~ s{("enabled"\s*:\s*)(?!"\$\{)(?:"[^"]*"|true|false|\d+)}{$1"\${BLENDER_MCP_ENABLED:-false}"};
+      "$k$b"
+    #e' "$DEST/agent/mcp.json"
+  if BL_BLOCK="$BL_BLOCK" perl -0777 -ne 'exit((/$ENV{BL_BLOCK}/ && $2 =~ /"enabled"\s*+:\s*+(?!"\$\{)/) ? 0 : 1)' "$DEST/agent/mcp.json"; then
+    echo "error: mcp.json blender enabled rewrite did not land" >&2
+    abort
+  fi
+fi
+
 cat > "$DEST/agent/.env.example" <<EOF
 # Copy to agent/.env (gitignored) on this machine, or let import.sh prompt
 # for the values. omp also reads these from the process environment.
@@ -151,6 +169,8 @@ LANGFUSE_API_KEY=
 # LAN_LLM_BASE_URL=$DEFAULT_LAN_LLM_BASE_URL
 # LANGFUSE_MCP_URL is resolved at runtime by omp (restart omp).
 # LANGFUSE_MCP_URL=$DEFAULT_LANGFUSE_MCP_URL
+# Opt-in MCP servers (resolved at runtime by omp; restart omp).
+# BLENDER_MCP_ENABLED=true   # needs uv, Blender 5.1+ and the Blender Lab "MCP" add-on (localhost:9876)
 EOF
 
 # Absolute old-home paths -> __OMP_HOME__ placeholder.

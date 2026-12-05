@@ -5,6 +5,11 @@
       "headers": {
         "Authorization": "Basic ${LANGFUSE_API_KEY}"
       }
+    },
+    "blender": {
+      "command": "uvx",
+      "args": ["--from", "git+https://projects.blender.org/lab/blender_mcp.git@v1.0.3#subdirectory=mcp", "blender-mcp"],
+      "enabled": "${BLENDER_MCP_ENABLED:-false}"
     }
   }
 }
