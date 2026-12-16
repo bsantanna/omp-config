@@ -17,8 +17,9 @@ providers:
     # contextWindow: discovery ignores LiteLLM's max_input_tokens and assumes 128,000; keep it equal to the
     # engine's CONTEXT.
     modelOverrides:
-      "DeepSeek-V4.1-Flash-1017":
+      "DeepSeek-V4.1-Flash-1214-DERISKED":
         reasoning: true
+        contextWindow: 1048576
       "Inkling-2-Small-DERISKED":
         reasoning: true
         input: [text, image]
