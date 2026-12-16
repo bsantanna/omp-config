@@ -8,9 +8,10 @@ All files (`references/`, `scripts/`) are vendored verbatim except `SKILL.md`,
 which uses an SDO-compliant `description` in its frontmatter and carries one
 appended `## omp platform mapping` section. That section translates the
 Claude Code specifics the verbatim references still use: `~/.claude/skills`
-paths, `mcp__langfuse__*` tool calls (in omp they are `mcp__langfuse_*` bash
-commands), saved large results, the Monitor tool and memory. `UPSTREAM.md` is
-a local addition.
+paths, `mcp__langfuse__*` tool names (in omp, `mcp__langfuse_*` direct MCP tools,
+which need `tools.commands: false` in `agent/config.yml`), saved large results
+(omp: `read` with a jq `?q=` query on the spill), the Monitor tool and memory.
+`UPSTREAM.md` is a local addition.
 
 ## Update procedure
 
@@ -29,5 +30,4 @@ cp -R "$S/references" "$S/scripts" agent/skills/drive-autonomous-flow/
 
 Update the snapshot line above. If the new references name other Claude Code
 tools (`mcp__langfuse__<tool>`, Monitor, ScheduleWakeup, memory), add their
-omp equivalents to the mapping section; check MCP command arguments with
-`mcp__langfuse_<tool> --help` inside omp.
+omp equivalents to the mapping section; check each MCP tool's argument names against its schema in omp.

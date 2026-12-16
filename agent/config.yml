@@ -16,3 +16,6 @@ modelRoles:
 defaultThinkingLevel: high
 update:
   auto: false
+# MCP tools (Langfuse) as direct tool calls, not bash commands (drive-autonomous-flow).
+tools:
+  commands: false

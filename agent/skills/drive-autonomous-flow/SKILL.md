@@ -139,38 +139,29 @@ The references above were written for Claude Code. In omp, translate them as fol
 this section wins.
 
 - **Skill directory** is `~/.omp/agent/skills/drive-autonomous-flow` (not `~/.claude/skills/...`). Read
-  references with `read` on `skill://drive-autonomous-flow/references/<file>.md`. Run scripts through their
-  interpreter with the full path, for example
+  references with `read` on `skill://drive-autonomous-flow/references/<file>.md`. Run the file and process
+  scripts through their interpreter with the full path, for example
   `bash ~/.omp/agent/skills/drive-autonomous-flow/scripts/snapshot.sh "$WS" "$LOGS"` and
   `python3 ~/.omp/agent/skills/drive-autonomous-flow/scripts/session_tail.py <jsonl> --since 20:30:00`.
-- **Langfuse MCP tools are bash commands, not tool calls.** `mcp__langfuse__createComment` in the references
-  is the command `mcp__langfuse_createcomment` (one underscore after `langfuse`, all lowercase), run with the
-  `bash` tool; likewise `mcp__langfuse_querymetrics`, `mcp__langfuse_listobservations` and
-  `mcp__langfuse_getobservation`. There is no mount step. Pass the arguments the references show as one JSON
-  object with `-j '<json>'`; run `<command> --help` once if unsure of a field. In `listObservations` the
-  window fields are `fromStartTime` / `toStartTime` (in `queryMetrics` they are `fromTimestamp` /
-  `toTimestamp`). If the commands are missing, the server failed to connect at startup (the header shows a
-  `langfuse` warning): report it, don't fall back to the REST API.
-  ```sh
-  mcp__langfuse_querymetrics -j '{"view":"observations","fromTimestamp":"2026-12-16T20:30:00Z","toTimestamp":"2026-12-16T20:40:00Z","dimensions":[{"field":"providedModelName"}],"metrics":[{"measure":"count","aggregation":"count"},{"measure":"inputTokens","aggregation":"sum"},{"measure":"outputTokens","aggregation":"sum"},{"measure":"inputTokens","aggregation":"max"},{"measure":"latency","aggregation":"p50"},{"measure":"latency","aggregation":"p95"}],"filters":[{"column":"type","operator":"=","value":"GENERATION","type":"string"}]}'
-  mcp__langfuse_listobservations -j '{"limit":20,"level":"ERROR","fromStartTime":"2026-12-16T20:30:00Z","toStartTime":"2026-12-16T20:40:00Z","fields":["id","startTime","name","statusMessage"]}'
+- **Langfuse goes through the MCP tools, as direct tool calls.** `mcp__langfuse__createComment` in the
+  references is the tool `mcp__langfuse_createcomment` (one underscore after `langfuse`, all lowercase);
+  likewise `mcp__langfuse_querymetrics`, `mcp__langfuse_listobservations` and `mcp__langfuse_getobservation`.
+  Pass the arguments the references show as the tool's arguments. In `listObservations` the window fields
+  are `fromStartTime` / `toStartTime`; in `queryMetrics` they are `fromTimestamp` / `toTimestamp`. Never
+  reach Langfuse through bash, curl or the REST API.
+  - This needs `tools: commands: false` in `~/.omp/agent/config.yml` (omp-config ships it). If the
+    `mcp__langfuse_*` tools are missing from your tool list, the server failed to connect at startup (a
+    `langfuse` warning) or the session predates the setting: tell the user and stop the Langfuse steps.
+- **Posting a brick:** call `mcp__langfuse_createcomment` with `objectType: "SESSION"`, `objectId: <omp
+  session id>` and `content: <the brick text, as written>`. Keep the content under 5000 characters.
+- **Large results (`getObservation` with `fields: ["input"]`).** Don't print or re-read the payload. omp
+  spills a long tool result to `local://<N>.log` and shows that URI; extract the last turns with one `read`
+  whose path is the URI plus this jq query (it redacts Langfuse keys and does what
+  `scripts/trace_reasoning.py` does, which omp doesn't need):
   ```
-- **Posting a brick.** Write the brick to a file first (it is your record, and it keeps quoting safe), check
-  it is under 5000 bytes, then post it with `jq` building the JSON:
-  ```sh
-  B="${TMPDIR:-/tmp}/daf-bricks"; mkdir -p "$B"   # then write the brick text to $B/B5.md with `write`
-  wc -c < "$B/B5.md"                                 # must be < 5000
-  mcp__langfuse_createcomment -j "$(jq -n --rawfile c "$B/B5.md" --arg id "$SID" \
-    '{content:$c, objectId:$id, objectType:"SESSION"}')"
+  local://<N>.log?q=(.input // .data.input) | (if type=="string" then fromjson else . end) | (.messages? // .) | map(select(.role=="assistant")) | .[-8:] | map({r: ((.reasoning_content // "") | gsub("(sk|pk)-lf-[A-Za-z0-9-]+"; "<key>") | .[0:600]), calls: [(.tool_calls // [])[] | "\(.function.name): \(.function.arguments | gsub("(sk|pk)-lf-[A-Za-z0-9-]+"; "<key>") | .[0:140])"]})
   ```
-- **Large results (`getObservation` input).** Redirect the command's stdout straight to a file and parse
-  that file; never let the raw result print (it is huge and may hold secrets). Output that does print and is
-  too long is spilled to `local://<N>.log`, which only `read` understands; shell commands can't open it.
-  ```sh
-  O="${TMPDIR:-/tmp}/daf-obs-$ID.json"
-  mcp__langfuse_getobservation -j "{\"observationId\":\"$ID\",\"fields\":[\"input\"]}" > "$O"
-  python3 ~/.omp/agent/skills/drive-autonomous-flow/scripts/trace_reasoning.py "$O" --last 8
-  ```
+  If the query errors on the spill, page it with `read local://<N>.log:raw:<from>-<to>` from the end.
 - **"Arm a Monitor" means a background `bash` job with `notify`.** omp has no Monitor tool and `bash` has no
   `async`: end the command with `&` so it returns at once, and set `notify` to the regex of lines that should
   wake you. Use `timeout: 0` for the watch. If omp reports "Matched too often: notify is off", the regex is
