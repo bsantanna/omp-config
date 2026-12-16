@@ -64,7 +64,7 @@ abort() {
 
 # ── 1. stage the whitelisted subset ──────────────────────────────────────
 rm -rf "$DEST/agent" "$DEST/plugins"
-rm -f "$DEST/marketplaces.json" "$DEST/migrate-claude-agents.sh"
+rm -f "$DEST/marketplaces.json"
 mkdir -p "$DEST/agent"
 
 cp "$SRC/agent/config.yml" "$SRC/agent/models.yml" "$DEST/agent/"
@@ -83,7 +83,7 @@ if [ -d "$SRC/plugins" ]; then
     find "$DEST/plugins/node_modules" -mindepth 1 -maxdepth 1 ! -type l -exec rm -rf {} +
   fi
 fi
-for f in marketplaces.json migrate-claude-agents.sh; do
+for f in marketplaces.json; do
   if [ -f "$SRC/$f" ]; then cp "$SRC/$f" "$DEST/"; fi
 done
 
@@ -198,7 +198,7 @@ KEYVAL="${KEYVAL%\"}"; KEYVAL="${KEYVAL#\"}"; KEYVAL="${KEYVAL%\'}"; KEYVAL="${K
 [ "$LFVAL" != '${LANGFUSE_API_KEY}' ] || LFVAL=""
 for secret in "$KEYVAL" "$LFVAL"; do
   [ -n "$secret" ] || continue
-  if grep -RIlF -- "$secret" "$DEST/agent" "$DEST/plugins" "$DEST/marketplaces.json" "$DEST/migrate-claude-agents.sh" 2>/dev/null; then
+  if grep -RIlF -- "$secret" "$DEST/agent" "$DEST/plugins" "$DEST/marketplaces.json" 2>/dev/null; then
     echo "POSSIBLE SECRET STAGED (exact key value found in the files above) — aborting" >&2
     abort
   fi
@@ -206,7 +206,7 @@ done
 # Shape heuristic with a left boundary so prose like "task-..." never matches.
 # Filenames only — matching lines would print the secret itself.
 leaked=$(grep -RIlE '(^|[^A-Za-z0-9])sk-[A-Za-z0-9_-]{12,}' \
-  "$DEST/agent" "$DEST/marketplaces.json" "$DEST/migrate-claude-agents.sh" 2>/dev/null || true)
+  "$DEST/agent" "$DEST/marketplaces.json" 2>/dev/null || true)
 if [ -n "$leaked" ]; then
   echo "POSSIBLE SECRET STAGED — aborting; found sk-like strings in:" >&2
   echo "$leaked" >&2

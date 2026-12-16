@@ -75,7 +75,7 @@ if [ -d "$SRC/plugins" ]; then
   rm -rf "$TARGET/plugins"
   cp -R "$SRC/plugins" "$TARGET/plugins"
 fi
-for f in marketplaces.json migrate-claude-agents.sh; do
+for f in marketplaces.json; do
   if [ -f "$SRC/$f" ]; then cp "$SRC/$f" "$TARGET/"; fi
 done
 
@@ -181,5 +181,5 @@ echo "loaded config into $TARGET"
 echo "verify:"
 echo "  omp config path"
 echo "  omp models lan-llm --json"
-echo "  omp plugin list              # superpowers, voltagent-*"
+echo "  omp plugin list              # superpowers"
 exit $status
