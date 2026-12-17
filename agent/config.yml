@@ -19,3 +19,13 @@ update:
 # MCP tools (Langfuse) as direct tool calls, not bash commands (drive-autonomous-flow).
 tools:
   commands: false
+# Ornith-1.5 can't write the default sloppy (@@:open) edit payload: 28 of 36 edits in one session were
+# {"command":"placeholder",...}, then it copied its own failures into a 12-call loop. Give it the JSON
+# find/replace edit tool. Keys match by substring of the model id.
+edit:
+  modelVariants:
+    ornith: replace
+# Steer out of a repeated tool-call pattern after 3 turns instead of 5.
+model:
+  toolCallLoopGuard:
+    threshold: 3
