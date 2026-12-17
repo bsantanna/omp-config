@@ -27,9 +27,12 @@ providers:
         contextWindow: 524288
       "Ornith-1.5-122B":
         reasoning: true
+        input: [text, image]
+        imageCountBudget: 50
         contextWindow: 262144
       "Qwen4-35B-FP8":
         reasoning: true
+        input: [text, image]
         contextWindow: 524288
         # omp turns both on only for loopback/LAN backends; the gateway hides that. Without past reasoning replayed
         # (reasoning_content) and kept by the template (preserve_thinking), Qwen4 stops thinking after ~3 turns:

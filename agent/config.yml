@@ -29,3 +29,7 @@ edit:
 model:
   toolCallLoopGuard:
     threshold: 3
+# Answer read's ?q= image questions with the session's own model (both lan-llm models take images), never a
+# fallback vision model on another provider: keeps a model comparison fair, and the fallback 404'd on the gateway.
+images:
+  questionRouting: active
