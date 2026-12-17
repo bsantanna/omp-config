@@ -31,3 +31,9 @@ providers:
       "Qwen4-35B-FP8":
         reasoning: true
         contextWindow: 524288
+        # omp turns both on only for loopback/LAN backends; the gateway hides that. Without past reasoning replayed
+        # (reasoning_content) and kept by the template (preserve_thinking), Qwen4 stops thinking after ~3 turns:
+        # replaying the same call gave 1 reasoning token with either alone, 39-127 with both.
+        compat:
+          qwenPreserveThinking: true
+          replayReasoningContent: true
