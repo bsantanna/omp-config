@@ -30,6 +30,8 @@ providers:
         input: [text, image]
         imageCountBudget: 50
         contextWindow: 262144
+        # TensorFold decodes PNG and JPEG but ships no libwebp: "stb" makes omp send PNG/JPEG instead of WebP.
+        imageInputDecoder: stb
       "Qwen4-35B-FP8":
         reasoning: true
         input: [text, image]
