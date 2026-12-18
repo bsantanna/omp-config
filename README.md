@@ -13,7 +13,7 @@ both platforms by default).
 | `agent/models.yml` | `lan-llm` gateway provider (key as env name, base URL as `__LAN_LLM_BASE_URL__` placeholder) |
 | `agent/mcp.json` | MCP servers (Langfuse; URL as `${LANGFUSE_MCP_URL:-…}`, credential as `${LANGFUSE_API_KEY}`. Blender, opt-in via `${BLENDER_MCP_ENABLED:-false}`) |
 | `agent/agents/` | task agents: 17 specialists + 8 leads (see "Agent team") |
-| `agent/skills/`, `agent/commands/` | feature-dev skill + command; vendored, pinned skills (`security-audit`, `inference-optimisation`, `world-taste`); `drive-autonomous-flow`, ported from Claude Code; 130 hidden VoltAgent specialists (see `docs/vendor/voltagent/`) |
+| `agent/skills/`, `agent/commands/` | feature-dev skill + command; vendored, pinned skills (`security-audit`, `inference-optimisation`); `drive-autonomous-flow`, ported from Claude Code; 130 hidden VoltAgent specialists (see `docs/vendor/voltagent/`) |
 | `plugins/` | superpowers (manifests, `bun.lock`; npm deps are reinstalled on import) |
 | `marketplaces.json` | marketplace registry |
 
