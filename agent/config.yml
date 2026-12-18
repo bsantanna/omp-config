@@ -3,7 +3,6 @@ enabledProviders:
   - claude-plugins
 # Switch gateway models by changing default only; the other roles follow it via @default (":off" -> reasoning_effort none).
 modelRoles:
-  default: lan-llm/DeepSeek-V4.1-Flash-1214-DERISKED
   plan: "@default"
   task: "@default"
   slow: "@default:max"
@@ -13,6 +12,7 @@ modelRoles:
   widget: "@default:off"
   judge: "@default:off"
   vision: "@default:off"
+  default: lan-llm/NemoChonk-Nano-95B-A7B-Preview:high
 defaultThinkingLevel: high
 update:
   auto: false
