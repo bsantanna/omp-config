@@ -17,14 +17,24 @@ providers:
     # contextWindow: discovery ignores LiteLLM's max_input_tokens and assumes 128,000; keep it equal to the
     # engine's CONTEXT.
     modelOverrides:
-      "DeepSeek-V4.1-Flash-1214-DERISKED":
+      "DeepSeek-V4.1-Flash-1214":
         reasoning: true
         contextWindow: 1048576
-      "Inkling-2-Small-DERISKED":
+      "Inkling-2-Small":
         reasoning: true
         input: [text, image]
-        imageCountBudget: 8
+        imageCountBudget: 4
         contextWindow: 524288
+      # Probed through the gateway 2026-12-18: the server rejects >4 images per request (--vision-max-images 4),
+      # gateway max_input_tokens 262144. It thinks at every reasoning_effort (none included), so ":off" can't stop it.
+      # Past reasoning_content is rendered into the prompt; omp skips replay on the remote gateway, so force it.
+      "Inkling-2-Mini":
+        reasoning: true
+        input: [text, image]
+        imageCountBudget: 4
+        contextWindow: 262144
+        compat:
+          replayReasoningContent: true
       "Ornith-1.5-122B":
         reasoning: true
         input: [text, image]
