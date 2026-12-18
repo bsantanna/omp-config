@@ -42,3 +42,40 @@ providers:
         compat:
           qwenPreserveThinking: true
           replayReasoningContent: true
+      # vLLM on jupiter (Laguna-S-2.1-DGX-Spark recipe, MAX_MODEL_LEN=131072). Text only: the model card says
+      # text-to-text and vLLM answers images with 400 "not a multimodal model".
+      "Laguna-S-2.1":
+        reasoning: true
+        input: [text]
+        contextWindow: 131072
+        # vLLM rejects prompt + max_tokens > 131072; omp asks for min(64000, maxTokens) and compacts only past
+        # 111,412 (window - 15%). 16384 keeps every pre-compaction request inside the window.
+        maxTokens: 16384
+        compat:
+          # The template renders every past assistant turn as <think>{reasoning_content}</think>. Without replay
+          # (off by default on the remote gateway) history shows empty thinks and the model stops thinking:
+          # same 3-tool-call history gave 0 reasoning chars without replay, 178 with it.
+          # Thinking off already works: reasoning_effort=none (provider none-effort) disables it on this server.
+          replayReasoningContent: true
+      # vLLM (Mistral fork + sojufx SM121 patches) on jupiter: NemoChonk-Nano-95B-DGX-Spark recipe with BACKEND=vllm,
+      # LANGUAGE_MODEL_ONLY=0 (vision via TORCH_SDPA), CONTEXT=1048576, 6 seqs. The recipe's TensorFold backend
+      # drops images, so vision depends on that .env. Live-tested through the gateway:
+      # - Images: a red|blue split PNG was read correctly, as were 5 and 12 images in one request.
+      # - reasoning_effort accepts only low/high/max; none, minimal, medium and xhigh return HTTP 400. Thinking
+      #   can't be turned off (an omitted effort still thinks), so ":off" maps to the lowest effort, low.
+      # - Past reasoning_content is rendered into the prompt (622 vs 388 tokens). Without replay, a 6-tool-call
+      #   history gave 0 reasoning chars; with replay it kept thinking (151).
+      "NemoChonk-Nano-95B-A7B-Preview":
+        reasoning: true
+        input: [text, image]
+        contextWindow: 1048576
+        compat:
+          reasoningDisableMode: lowest-effort
+          reasoningEffortMap:
+            minimal: low
+            low: low
+            medium: high
+            high: high
+            xhigh: max
+            max: max
+          replayReasoningContent: true
