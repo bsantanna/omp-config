@@ -92,3 +92,27 @@ providers:
             xhigh: max
             max: max
           replayReasoningContent: true
+      # MiaAI-Lab NemoChonk-Engine (native C++/CUDA, not vLLM) on jupiter+mars: ./start-nano-tp2.sh, TP=2,
+      # 16 slots, MAX_SEQ_LEN=1048576, weights /mnt/ai_models/cache/NemoChonk-Nano-95B-A7B-Preview. The gateway
+      # serves it as "NemoChonk-Nano". Live-tested through the gateway 2026-12-30:
+      # - Images: a red|blue split PNG was read correctly with 1, 6 and 12 images in one request.
+      # - reasoning_effort=none really disables thinking (0 reasoning tokens), so ":off" uses the provider's
+      #   none-effort and no lowest-effort override. Tekken has only low/high/max: low 40 reasoning tokens, high 84,
+      #   max 130. medium=high and xhigh=max in the engine; it doesn't know minimal (treated as high), so map it to low.
+      # - Past reasoning_content is rendered into the prompt (399 vs 36 tokens). The engine keeps it on purpose,
+      #   for prefix-cache hits across turns and tool loops; omp skips replay on the remote gateway, so force it.
+      # - Only a prompt >= max_seq_len gets 400; an explicit max_tokens past the window is accepted, so no maxTokens.
+      #   The single-Spark ./start.sh serves 524288: lower contextWindow if that is what's running.
+      "NemoChonk-Nano":
+        reasoning: true
+        input: [text, image]
+        contextWindow: 1048576
+        compat:
+          reasoningEffortMap:
+            minimal: low
+            low: low
+            medium: high
+            high: high
+            xhigh: max
+            max: max
+          replayReasoningContent: true
