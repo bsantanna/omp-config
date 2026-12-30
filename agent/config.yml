@@ -33,3 +33,29 @@ model:
 # fallback vision model on another provider: keeps a model comparison fair, and the fallback 404'd on the gateway.
 images:
   questionRouting: active
+
+# Privacy: disable telemetry and outbound data-sharing features.
+telemetry:
+  otlpExportEnabled: false
+dev:
+  autoqa: false
+  autoqaConsent: denied
+  perfSampling: false
+marketplace:
+  autoUpdate: "off"
+providers:
+  webKeyless: false
+  openaiExternalWebAccess: false
+  deltaTunnel: false
+  cacheRetention: "none"
+  cacheWarming: "off"
+  anthropic:
+    cacheKeepalive: false
+exa:
+  enabled: false
+fetch:
+  enabled: false
+recap:
+  enabled: false
+composer:
+  predictions: false
