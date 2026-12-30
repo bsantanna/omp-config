@@ -12,7 +12,7 @@ modelRoles:
   widget: "@default:off"
   judge: "@default:off"
   vision: "@default:off"
-  default: lan-llm/NemoChonk-Nano-95B-A7B-Preview:high
+  default: lan-llm/NemoChonk-Nano:high
 defaultThinkingLevel: high
 update:
   auto: false
