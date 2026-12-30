@@ -37,6 +37,13 @@ images:
 # Privacy: disable telemetry and outbound data-sharing features.
 telemetry:
   otlpExportEnabled: false
+startup:
+  checkUpdate: false
+usage:
+  refreshInterval: "off"
+hindsight:
+  autoRecall: false
+  autoRetain: false
 dev:
   autoqa: false
   autoqaConsent: denied

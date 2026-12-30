@@ -45,6 +45,9 @@ LAN_LLM_BASE_URL=https://my-gateway.example/v1 ./import.sh
 ./import.sh /path/to/omp-home
 ```
 
+import also sets the target `agent/` directory to `700` and `config.yml`,
+`models.yml`, and `mcp.json` to `600`.
+
 Then verify:
 
 ```sh

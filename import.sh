@@ -155,6 +155,13 @@ LAN_LLM_BASE_URL="$base_url" perl -pi -e \
   "$TARGET/agent/models.yml"
 echo "using LAN_LLM_BASE_URL=$base_url ($base_from)"
 
+# Keep imported configuration private, including files replaced by cp/perl.
+chmod 700 "$TARGET/agent"
+chmod 600 "$TARGET/agent/config.yml" "$TARGET/agent/models.yml"
+if [ -f "$TARGET/agent/mcp.json" ]; then
+  chmod 600 "$TARGET/agent/mcp.json"
+fi
+
 # ── 4. self-check ────────────────────────────────────────────────────────
 status=0
 if [ -d "$TARGET/plugins/node_modules" ]; then
